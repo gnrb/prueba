@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universo de Vale · Galaxia</title>
+
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌹</text></svg>">
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- THREE.JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- CONTROLES -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <!-- POSTPROCESSING / BLOOM -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+
+    <!-- FUENTES -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital@1&family=Urbanist:wght@300;500;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- AUDIO -->
+    <audio id="global-audio"></audio>
+
+    <div id="app-wrapper">
+
+        <!-- FULLSCREEN GLOBAL -->
+        <button id="fullscreen-toggle-btn" class="fullscreen-toggle-btn" type="button" data-fullscreen-toggle hidden>
+            Pantalla completa
+        </button>
+
+        <!-- AVISO MÓVIL VERTICAL -->
+        <div id="mobile-orientation-notice" class="mobile-orientation-notice" hidden>
+            <div class="mobile-orientation-card">
+                <p>
+                    Para vivirlo mejor, activa pantalla completa y gira tu celular en horizontal.
+                </p>
+
+                <div class="mobile-orientation-actions">
+                    <button type="button" data-mobile-fullscreen>
+                        Pantalla completa
+                    </button>
+
+                    <button type="button" data-mobile-continue>
+                        Seguir en vertical
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- LOGRO MINECRAFT / ROBLOX -->
+        <div id="minecraft-achievement" class="achievement-hidden">
+            <div class="achievement-icon-container">
+                <img loading="lazy" id="achievement-icon" src="https://minecraft.wiki/images/Music_Disc_Cat.png" alt=""
+                    class="achievement-icon">
+            </div>
+
+            <div class="achievement-text">
+                <h4 id="achievement-title">¡Logro desbloqueado!</h4>
+                <p id="achievement-description">Bailando en las estrellas</p>
+            </div>
+        </div>
+
+        <!-- BOTÓN DEL REPRODUCTOR -->
+        <button id="toggle-player-btn" class="toggle-player-btn" onclick="togglePlayer(event)"
+            aria-label="Abrir reproductor">
+            <i class="fa-solid fa-music"></i>
+        </button>
+
+        <!-- REPRODUCTOR FLOTANTE (SOLO MUNDO 1) -->
+        <div id="floating-player" class="floating-player hidden-player">
+            <div class="player-info">
+                <h4 id="player-title">La Vie En Rose</h4>
+                <p id="player-artist">Louis Armstrong</p>
+            </div>
+
+            <div class="player-controls">
+                <button id="player-play-btn" class="play-btn-small" onclick="togglePlay()">
+                    <i class="fa-solid fa-play"></i>
+                </button>
+            </div>
+
+            <div class="progress-container-small">
+                <span id="current-time">0:00</span>
+                <input type="range" id="progress-bar" value="0" max="100">
+                <span id="duration">0:00</span>
+            </div>
+        </div>
+
+        <!-- MUNDO 1: GALAXIA -->
+        <section id="world-1" class="screen active world-walle">
+            <canvas id="galaxy-canvas" class="webgl"></canvas>
+
+            <!-- PROGRESO DE ESTRELLAS -->
+            <div id="galaxy-progress" class="galaxy-progress">
+                Toca las estrellas: 0/6
+            </div>
+
+            <!-- LABELS DE ESTRELLAS -->
+            <div id="labels-container">
+                <div class="star-label" id="label-0">
+                    Linda
+                    <button class="close-label" onclick="closeLabel(0)">✖</button>
+                </div>
+
+                <div class="star-label" id="label-1">
+                    Tierna
+                    <button class="close-label" onclick="closeLabel(1)">✖</button>
+                </div>
+
+                <div class="star-label" id="label-2">
+                    Loca
+                    <button class="close-label" onclick="closeLabel(2)">✖</button>
+                </div>
+
+                <div class="star-label" id="label-3">
+                    Esquizofrénica
+                    <button class="close-label" onclick="closeLabel(3)">✖</button>
+                </div>
+
+                <div class="star-label" id="label-4">
+                    Con déficit de atención
+                    <button class="close-label" onclick="closeLabel(4)">✖</button>
+                </div>
+
+                <div class="star-label" id="label-5">
+                    Y sexy jsajs
+                    <button class="close-label" onclick="closeLabel(5)">✖</button>
+                </div>
+            </div>
+
+            <!-- LABEL DEL CENTRO -->
+            <div class="star-label" id="label-core">
+                Pero con todo eso... eres espectacular
+                <button class="close-label" onclick="closeCoreLabel()">✖</button>
+            </div>
+
+            <!-- ARO ORBITAL DEL ASTEROIDE -->
+            <div id="valeska-asteroid-orbit" class="valeska-asteroid-orbit" aria-hidden="true"></div>
+
+            <!-- FICHA (610) VALESKA -->
+            <div class="valeska-asteroid-reveal" id="label-blue-secret" aria-hidden="true">
+                <div class="valeska-asteroid-card">
+                    <p class="asteroid-kicker">objeto detectado</p>
+                    <h3 class="asteroid-title">registro encontrado</h3>
+                    <p class="asteroid-code">(610) Valeska</p>
+                    <p class="asteroid-data">dato real: existe un asteroide con tu nombre</p>
+                    <p class="asteroid-class">clase: cinturón principal</p>
+                    <div class="asteroid-divider"></div>
+                    <p class="asteroid-emo-1">yo ya te había puesto en esta galaxia por intuición</p>
+                    <p class="asteroid-emo-2">después descubrí que el cielo se me adelantó</p>
+                    <p class="asteroid-final">no todas las cosas que brillan son estrellas<br>algunas cruzan tu universo
+                        y cambian la órbita</p>
+                </div>
+                <button class="asteroid-close-btn" onclick="closeBlueSecretLabel()" aria-label="Cerrar">✖</button>
+            </div>
+
+            <!-- MENSAJE FINAL AL DESCUBRIR TODO -->
+            <div id="final-universe-message" class="final-universe-message">
+                <button class="close-final-message" onclick="closeFinalUniverseMessage()">✖</button>
+
+                <h2>Lograste encontrar todas las estrellas</h2>
+                <p>
+                    Y sí, todas decían algo distinto, pero todas terminan en lo mismo:
+                    eres un caos precioso, una ternura peligrosa y una locura que me agrada cada vez más.
+                </p>
+                <p>
+                    No sé hacer detalles normales, así que terminé programando una galaxia xd
+                </p>
+            </div>
+
+            <!-- PANEL DE NEUTRINOS (SEGUNDO 148) -->
+            <div id="dirac-constellation-text" class="dirac-constellation">
+                <h3>Neutrinos (mecánica cuántica pero con sentimientos xd)</h3>
+                <p>
+                    Un neutrino es una partícula fundamental. Es tan ligero y viaja tan rápido que ahora mismo,
+                    miles de millones de ellos están atravesando tu cuerpo y el planeta entero.
+                </p>
+                <p>
+                    No tienen carga. Ningún muro, ninguna distancia, ni siquiera el núcleo de una estrella puede
+                    detenerlos.
+                    Simplemente lo atraviesan todo sin que te des cuenta.
+                </p>
+                <p>
+                    Y bueno... supongo que así fuiste tú. Eres esa partícula fundamental que cruzó mi universo
+                    y me atravesó todas las defensas sin pedir permiso jsjs.
+                </p>
+            </div>
+
+            <!-- SUBTÍTULO CINEMATOGRÁFICO -->
+            <div class="cinematic-subtitles">
+                <p>
+                    "La velocidad de la luz es fundamental en la relatividad general,
+                    pero tú eres fundamental en cualquier parte de mi universo."
+                </p>
+            </div>
+        </section>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

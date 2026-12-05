@@ -1,0 +1,1129 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Urbanist', sans-serif;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    background: #000;
+    overflow: hidden;
+}
+
+body {
+    color: #fff;
+    overscroll-behavior-y: none;
+    overscroll-behavior-x: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#app-wrapper {
+    position: relative;
+    width: 100vw;
+    height: 100dvh;
+    min-height: 100dvh;
+    overflow: hidden;
+    background: #050505;
+    isolation: isolate;
+}
+
+@supports not (height: 100dvh) {
+    #app-wrapper {
+        height: 100vh;
+        min-height: 100vh;
+    }
+}
+
+.screen {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.active {
+    opacity: 1;
+    z-index: 10;
+}
+
+/* ========================================= */
+/* MUNDO 1: GALAXIA                          */
+/* ========================================= */
+#world-1.world-walle {
+    background:
+        radial-gradient(circle at 50% 43%, rgba(255, 218, 160, 0.065), transparent 18%),
+        radial-gradient(circle at 34% 46%, rgba(98, 84, 255, 0.10), transparent 34%),
+        radial-gradient(circle at 68% 55%, rgba(255, 92, 170, 0.065), transparent 34%),
+        radial-gradient(circle at 50% 50%, #071022 0%, #02030a 64%, #000 100%);
+}
+
+#world-1.world-walle::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at center, transparent 0%, transparent 46%, rgba(0, 0, 0, 0.42) 100%),
+        linear-gradient(120deg, rgba(255, 255, 255, 0.018), transparent 32%, rgba(255, 255, 255, 0.012), transparent 72%);
+}
+
+#galaxy-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    outline: none;
+    z-index: 1;
+    cursor: grab;
+    touch-action: none;
+    background: transparent !important;
+}
+
+#galaxy-canvas:active {
+    cursor: grabbing;
+}
+
+#labels-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 2;
+}
+
+.star-label {
+    position: absolute;
+    background: rgba(20, 20, 20, 0.85);
+    border: 1px solid rgba(255, 122, 0, 0.5);
+    padding: 12px 20px;
+    border-radius: 15px;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 500;
+    pointer-events: auto;
+    opacity: 0;
+    transform: translate(15px, -50%) scale(0);
+    transition: opacity 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+        transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 100;
+    box-shadow:
+        0 8px 22px rgba(0, 0, 0, 0.55),
+        0 0 20px rgba(255, 122, 0, 0.18);
+    white-space: nowrap;
+}
+
+.star-label.visible {
+    opacity: 1;
+    transform: translate(15px, -50%) scale(1);
+    animation: labelPopGlow 1.4s ease;
+}
+
+@keyframes labelPopGlow {
+    0% {
+        filter: brightness(2);
+        box-shadow: 0 0 40px rgba(255, 122, 0, 0.7);
+    }
+
+    100% {
+        filter: brightness(1);
+    }
+}
+
+.close-label {
+    background: none;
+    border: none;
+    color: #ff7a00;
+    margin-left: 15px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.close-label:hover {
+    transform: scale(1.3);
+    color: #ff4e50;
+}
+
+/* PROGRESO DE ESTRELLAS */
+.galaxy-progress {
+    position: absolute;
+    top: 30px;
+    left: 30px;
+    z-index: 80;
+    padding: 10px 18px;
+    border-radius: 999px;
+    color: #fff;
+    background: rgba(15, 15, 15, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-size: 14px;
+    box-shadow: 0 0 24px rgba(255, 122, 0, 0.16);
+}
+
+/* SUBTÍTULOS CINEMATOGRÁFICOS */
+.cinematic-subtitles,
+#world-1 .cinematic-subtitles {
+    position: absolute;
+    bottom: max(40px, env(safe-area-inset-bottom, 40px));
+    left: 50%;
+    width: 88%;
+    max-width: 700px;
+    transform: translateX(-50%);
+    text-align: center;
+    pointer-events: none;
+    z-index: 5;
+    background: none;
+    border: 0;
+    box-shadow: none;
+}
+
+.cinematic-subtitles p,
+#world-1 .cinematic-subtitles p {
+    margin: 0;
+    padding: 0;
+    font-size: clamp(16px, 2.2vw, 20px);
+    color: #ffd700;
+    font-style: italic;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8), 0 0 10px rgba(0, 0, 0, 0.8);
+    transition: opacity 0.3s ease;
+    white-space: pre-wrap;
+}
+
+/* MENSAJE FINAL DE LA GALAXIA */
+.final-universe-message {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(86%, 680px);
+    transform: translate(-50%, -50%) scale(0.85);
+    z-index: 120;
+    text-align: center;
+    padding: 34px;
+    border-radius: 28px;
+    opacity: 0;
+    pointer-events: none;
+    background:
+        linear-gradient(135deg, rgba(255, 122, 0, 0.16), rgba(236, 72, 153, 0.16), rgba(0, 81, 255, 0.16)),
+        rgba(0, 0, 0, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow:
+        0 0 70px rgba(236, 72, 153, 0.32),
+        inset 0 0 35px rgba(255, 255, 255, 0.04);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+}
+
+.final-universe-message.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    pointer-events: auto;
+}
+
+.final-universe-message h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(30px, 5vw, 54px);
+    margin-bottom: 18px;
+    color: #fff;
+    text-shadow: 0 0 25px rgba(255, 255, 255, 0.25);
+}
+
+.final-universe-message p {
+    font-size: clamp(16px, 2.3vw, 21px);
+    line-height: 1.7;
+    color: #eaeaea;
+}
+
+.close-final-message {
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.close-final-message:hover {
+    transform: scale(1.12);
+    background: rgba(255, 255, 255, 0.24);
+}
+
+/* ========================================= */
+/* PANEL DE NEUTRINOS (DIRAC)                */
+/* ========================================= */
+.dirac-constellation {
+    position: absolute;
+    right: 4.5%;
+    bottom: 12%;
+    width: min(420px, 82vw);
+    padding: 18px 20px;
+    border-radius: 18px;
+    background: rgba(5, 10, 25, 0.78);
+    border: 1px solid rgba(180, 210, 255, 0.22);
+    box-shadow:
+        0 18px 45px rgba(0, 0, 0, 0.35),
+        0 0 25px rgba(118, 167, 255, 0.12);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #eaf2ff;
+    text-align: left;
+    z-index: 20;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(22px);
+    transition: opacity 1.4s ease, transform 1.4s ease;
+}
+
+.dirac-constellation.show-dirac {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.dirac-constellation h3 {
+    margin: 0 0 10px;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 2vw, 28px);
+    font-style: italic;
+    color: #ffffff;
+}
+
+.dirac-constellation p {
+    margin: 0 0 10px;
+    font-family: 'Urbanist', sans-serif;
+    font-size: clamp(13px, 1.2vw, 15px);
+    line-height: 1.6;
+    color: rgba(235, 243, 255, 0.92);
+}
+
+.dirac-constellation p:last-child {
+    margin-bottom: 0;
+}
+
+/* ========================================= */
+/* FICHA ASTEROIDE (610) VALESKA             */
+/* ========================================= */
+.valeska-asteroid-reveal {
+    position: absolute;
+    z-index: 110;
+    opacity: 0;
+    pointer-events: none;
+    width: min(320px, 88vw);
+    transform: translate(20px, -50%) scale(0.92);
+    transition:
+        opacity 0.4s ease,
+        transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.valeska-asteroid-reveal.visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(20px, -50%) scale(1);
+}
+
+.valeska-asteroid-card {
+    background: rgba(4, 8, 20, 0.9);
+    border: 1px solid rgba(100, 200, 255, 0.38);
+    border-radius: 12px;
+    padding: 18px 20px 16px;
+    box-shadow:
+        0 0 28px rgba(80, 180, 255, 0.15),
+        0 0 70px rgba(80, 180, 255, 0.05),
+        inset 0 0 18px rgba(80, 180, 255, 0.04);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    position: relative;
+    overflow: hidden;
+}
+
+.valeska-asteroid-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(0deg,
+            transparent,
+            transparent 3px,
+            rgba(80, 180, 255, 0.012) 3px,
+            rgba(80, 180, 255, 0.012) 4px);
+    pointer-events: none;
+    border-radius: inherit;
+}
+
+.asteroid-kicker {
+    font-family: monospace;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    color: rgba(100, 200, 255, 0.55);
+    text-transform: uppercase;
+    margin: 0 0 5px 0;
+    opacity: 0;
+}
+
+.valeska-asteroid-reveal.visible .asteroid-kicker {
+    animation: asteroidFadeUp 0.45s ease forwards 0.1s;
+}
+
+.asteroid-title {
+    font-family: monospace;
+    font-size: clamp(13px, 2.8vw, 15px);
+    color: #a8d8ff;
+    letter-spacing: 0.06em;
+    margin: 0 0 10px 0;
+    font-weight: 600;
+    opacity: 0;
+}
+
+.valeska-asteroid-reveal.visible .asteroid-title {
+    animation: asteroidFadeUp 0.45s ease forwards 0.25s;
+}
+
+.asteroid-code {
+    font-family: monospace;
+    font-size: clamp(22px, 5vw, 28px);
+    color: #74c7ff;
+    letter-spacing: 0.04em;
+    margin: 0 0 9px 0;
+    font-weight: 700;
+    text-shadow:
+        0 0 18px rgba(116, 199, 255, 0.65),
+        0 0 40px rgba(116, 199, 255, 0.2);
+    opacity: 0;
+}
+
+.valeska-asteroid-reveal.visible .asteroid-code {
+    animation: asteroidFadeUp 0.5s ease forwards 0.4s;
+}
+
+.asteroid-data,
+.asteroid-class {
+    font-family: monospace;
+    font-size: clamp(11px, 2vw, 12px);
+    color: rgba(170, 215, 255, 0.7);
+    margin: 2px 0;
+    letter-spacing: 0.02em;
+    opacity: 0;
+}
+
+.valeska-asteroid-reveal.visible .asteroid-data {
+    animation: asteroidFadeUp 0.4s ease forwards 0.55s;
+}
+
+.valeska-asteroid-reveal.visible .asteroid-class {
+    animation: asteroidFadeUp 0.4s ease forwards 0.68s;
+}
+
+.asteroid-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(100, 200, 255, 0.32), transparent);
+    margin: 13px 0;
+    opacity: 0;
+    transform: scaleX(0);
+    transform-origin: left;
+}
+
+.valeska-asteroid-reveal.visible .asteroid-divider {
+    animation: asteroidDivider 0.55s ease forwards 0.85s;
+}
+
+.asteroid-emo-1,
+.asteroid-emo-2 {
+    font-size: clamp(12px, 2.2vw, 13.5px);
+    color: rgba(210, 235, 255, 0.82);
+    line-height: 1.65;
+    margin: 3px 0;
+    font-style: italic;
+    opacity: 0;
+}
+
+.valeska-asteroid-reveal.visible .asteroid-emo-1 {
+    animation: asteroidFadeUp 0.5s ease forwards 1.05s;
+}
+
+.valeska-asteroid-reveal.visible .asteroid-emo-2 {
+    animation: asteroidFadeUp 0.5s ease forwards 1.25s;
+}
+
+.asteroid-final {
+    font-size: clamp(11px, 2vw, 12.5px);
+    color: rgba(155, 205, 255, 0.6);
+    line-height: 1.7;
+    margin: 10px 0 0 0;
+    font-style: italic;
+    letter-spacing: 0.01em;
+    opacity: 0;
+}
+
+.valeska-asteroid-reveal.visible .asteroid-final {
+    animation: asteroidFadeUp 0.55s ease forwards 1.55s;
+}
+
+.asteroid-close-btn {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    background: none;
+    border: none;
+    color: rgba(100, 200, 255, 0.45);
+    font-size: 13px;
+    cursor: pointer;
+    padding: 4px;
+    min-width: 44px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s, transform 0.2s;
+}
+
+.asteroid-close-btn:hover {
+    color: rgba(100, 200, 255, 1);
+    transform: scale(1.25);
+}
+
+#valeska-asteroid-orbit {
+    position: absolute;
+    width: 98px;
+    height: 82px;
+    border: 0;
+    border-radius: 48% 52% 54% 46% / 45% 58% 42% 55%;
+    background:
+        radial-gradient(ellipse at 48% 48%, rgba(180, 238, 255, 0.32) 0%, rgba(80, 190, 255, 0.16) 25%, rgba(40, 112, 255, 0.055) 56%, rgba(40, 112, 255, 0) 76%);
+    filter: blur(1.2px) saturate(1.25);
+    mix-blend-mode: screen;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 108;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+#valeska-asteroid-orbit::before,
+#valeska-asteroid-orbit::after {
+    content: "";
+    position: absolute;
+    inset: 14px 18px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle, rgba(166, 232, 255, 0.24) 0%, rgba(80, 180, 255, 0.08) 50%, transparent 74%);
+}
+
+#valeska-asteroid-orbit::after {
+    inset: 24px 9px 18px 28px;
+    opacity: 0.58;
+    transform: rotate(-18deg);
+}
+
+#valeska-asteroid-orbit.orbit-active {
+    box-shadow:
+        0 0 18px rgba(116, 199, 255, 0.20),
+        0 0 42px rgba(52, 145, 255, 0.10);
+    opacity: 1;
+    animation: valeskaSoftAuraPulse 1.9s ease-in-out infinite;
+}
+
+@keyframes asteroidFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(7px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes asteroidDivider {
+    from {
+        opacity: 0;
+        transform: scaleX(0);
+    }
+
+    to {
+        opacity: 1;
+        transform: scaleX(1);
+    }
+}
+
+@keyframes valeskaSoftAuraPulse {
+
+    0%,
+    100% {
+        transform: translate(-50%, -50%) scale(0.92) rotate(-2deg);
+        opacity: 0.55;
+    }
+
+    50% {
+        transform: translate(-50%, -50%) scale(1.08) rotate(2deg);
+        opacity: 0.86;
+    }
+}
+
+/* ========================================= */
+/* REPRODUCTOR FLOTANTE MINIMALISTA          */
+/* ========================================= */
+.toggle-player-btn {
+    position: absolute;
+    bottom: 26px;
+    right: 26px;
+    width: 54px;
+    height: 54px;
+    background: rgba(255, 122, 0, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 50%;
+    color: #fff;
+    font-size: 21px;
+    cursor: pointer;
+    box-shadow:
+        0 12px 28px rgba(0, 0, 0, 0.42),
+        0 0 22px rgba(255, 122, 0, 0.34);
+    z-index: 2000;
+    transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.toggle-player-btn:hover {
+    transform: scale(1.08);
+    background: #ff8a1f;
+}
+
+.floating-player {
+    position: absolute;
+    bottom: 92px;
+    right: 24px;
+    width: min(275px, calc(100vw - 48px));
+    padding: 16px 18px 14px;
+    background: rgba(12, 12, 14, 0.72);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    box-shadow:
+        0 18px 42px rgba(0, 0, 0, 0.46),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    z-index: 1999;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.hidden-player {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+    pointer-events: none;
+}
+
+.active-player {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+}
+
+.player-info {
+    width: 100%;
+    text-align: center;
+}
+
+.player-info h4 {
+    margin: 0 0 4px;
+    font-size: 16px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.96);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.player-info p {
+    margin: 0;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.58);
+}
+
+.player-controls {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.play-btn-small {
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    background: #fff;
+    color: #080808;
+    border: none;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(255, 255, 255, 0.16);
+    transition: transform 0.2s ease;
+}
+
+.play-btn-small:hover {
+    transform: scale(1.06);
+}
+
+.progress-container-small {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.58);
+}
+
+#progress-bar {
+    flex-grow: 1;
+    height: 4px;
+    cursor: pointer;
+    accent-color: #ff7a00;
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 99px;
+    outline: none;
+    -webkit-appearance: none;
+}
+
+#progress-bar::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 10px;
+    height: 10px;
+    background: #fff;
+    border-radius: 50%;
+}
+
+/* ========================================= */
+/* LOGROS (MINECRAFT / ROBLOX)               */
+/* ========================================= */
+#minecraft-achievement {
+    position: absolute;
+    top: -200px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    min-width: 320px;
+    padding: 12px 18px;
+    transition: top 0.6s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    font-family: 'Urbanist', sans-serif;
+}
+
+#minecraft-achievement.achievement-visible {
+    top: 30px;
+}
+
+.achievement-icon-container {
+    width: 48px;
+    height: 48px;
+    margin-right: 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.achievement-icon {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+#achievement-title {
+    margin: 0 0 4px 0;
+    font-size: 15px;
+    font-weight: 900;
+    line-height: 1;
+}
+
+#achievement-description {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1;
+}
+
+.achievement-minecraft {
+    background: #4e4e4e;
+    border: 4px solid #000;
+    box-shadow: inset 4px 4px #8b8b8b, inset -4px -4px #222, 0 10px 25px rgba(0, 0, 0, 0.6);
+}
+
+.achievement-minecraft .achievement-icon-container {
+    background: #111;
+    border: 3px solid #000;
+}
+
+.achievement-minecraft .achievement-icon {
+    image-rendering: pixelated;
+}
+
+.achievement-minecraft #achievement-title {
+    color: #ffff55;
+    text-shadow: 2px 2px #3f3f00;
+    text-transform: uppercase;
+}
+
+.achievement-minecraft #achievement-description {
+    color: #ffffff;
+    text-shadow: 2px 2px #373737;
+}
+
+.achievement-roblox {
+    background: rgba(25, 25, 25, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+.achievement-roblox .achievement-icon-container {
+    background: #333;
+    border: 2px solid #fff;
+    border-radius: 50%;
+}
+
+.achievement-roblox #achievement-title {
+    color: #ffffff;
+    text-shadow: none;
+    font-size: 14px;
+}
+
+.achievement-roblox #achievement-description {
+    color: #bbb;
+    text-shadow: none;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+/* ========================================= */
+/* FULLSCREEN Y AVISO MÓVIL                  */
+/* ========================================= */
+.fullscreen-toggle-btn[hidden],
+.mobile-orientation-notice[hidden],
+.mobile-orientation-card button[hidden] {
+    display: none !important;
+}
+
+.fullscreen-toggle-btn {
+    position: absolute;
+    top: max(14px, env(safe-area-inset-top, 0px));
+    right: max(14px, env(safe-area-inset-right, 0px));
+    z-index: 2600;
+    min-height: 38px;
+    padding: 8px 13px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    background: rgba(8, 8, 10, 0.58);
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.fullscreen-toggle-btn.is-active {
+    background: rgba(255, 122, 0, 0.88);
+    color: #fff;
+}
+
+body.fullscreen-unavailable .fullscreen-toggle-btn {
+    display: none !important;
+}
+
+.mobile-orientation-notice {
+    position: absolute;
+    inset: 0;
+    z-index: 2700;
+    display: grid;
+    place-items: center;
+    padding: 22px;
+    background:
+        radial-gradient(circle at center, rgba(255, 122, 0, 0.10), transparent 45%),
+        rgba(0, 0, 0, 0.52);
+}
+
+.mobile-orientation-card {
+    width: min(92vw, 390px);
+    padding: 22px 20px 18px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 24px;
+    background: rgba(10, 10, 13, 0.82);
+    color: #fff;
+    text-align: center;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+
+.mobile-orientation-card p {
+    margin: 0 0 16px;
+    font-size: clamp(14px, 4vw, 17px);
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.88);
+}
+
+.mobile-orientation-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.mobile-orientation-actions button {
+    min-height: 42px;
+    padding: 10px 15px;
+    border: 0;
+    border-radius: 999px;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.13);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.mobile-orientation-actions button[data-mobile-fullscreen] {
+    background: rgba(255, 122, 0, 0.92);
+}
+
+/* OVERLAY DE RECUPERACIÓN WEBGL */
+#webgl-crash-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: grid;
+    place-items: center;
+    background: rgba(0, 0, 0, 0.82);
+    backdrop-filter: blur(10px);
+    padding: 20px;
+}
+
+.webgl-crash-box {
+    max-width: 340px;
+    padding: 24px;
+    border-radius: 20px;
+    background: rgba(18, 18, 24, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    text-align: center;
+}
+
+.webgl-crash-sub {
+    margin: 10px 0 18px;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.webgl-crash-btn {
+    padding: 10px 22px;
+    border: 0;
+    border-radius: 999px;
+    background: #ff7a00;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* ========================================= */
+/* RESPONSIVE MÓVIL                          */
+/* ========================================= */
+@media (max-width: 768px) {
+    .dirac-constellation {
+        right: 50%;
+        bottom: 9%;
+        width: min(90vw, 420px);
+        transform: translate(50%, 22px);
+    }
+
+    .dirac-constellation.show-dirac {
+        transform: translate(50%, 0);
+    }
+
+    .valeska-asteroid-reveal {
+        position: fixed !important;
+        left: 50% !important;
+        top: auto !important;
+        bottom: max(88px, env(safe-area-inset-bottom, 88px));
+        transform: translateX(-50%) scale(0.92) !important;
+        width: min(340px, 92vw);
+    }
+
+    .valeska-asteroid-reveal.visible {
+        transform: translateX(-50%) scale(1) !important;
+    }
+
+    .floating-player {
+        right: 16px;
+        bottom: 84px;
+        width: min(260px, calc(100vw - 32px));
+        padding: 14px 15px 13px;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+    }
+}
+
+/* Móvil vertical: encuadre tipo cine horizontal */
+@media (orientation: portrait) and (max-width: 768px) {
+    #world-1 {
+        background:
+            radial-gradient(circle at center, rgba(255, 122, 0, 0.08), transparent 42%),
+            #030306 !important;
+    }
+
+    #world-1 #galaxy-canvas,
+    #world-1 #labels-container {
+        position: absolute !important;
+        left: 50% !important;
+        top: 50% !important;
+        width: 100vw !important;
+        height: 56.25vw !important;
+        max-height: 100dvh !important;
+        transform: translate(-50%, -50%) !important;
+    }
+
+    #world-1 #labels-container {
+        overflow: visible !important;
+    }
+
+    #world-1 .star-label {
+        max-width: min(70vw, 270px);
+        white-space: normal;
+        line-height: 1.35;
+        font-size: 13px;
+        padding: 10px 12px;
+    }
+
+    #world-1 .galaxy-progress {
+        top: max(12px, env(safe-area-inset-top, 0px));
+        left: max(12px, env(safe-area-inset-left, 0px));
+        font-size: 12px;
+        padding: 7px 12px;
+    }
+
+    #world-1 .cinematic-subtitles {
+        bottom: max(72px, env(safe-area-inset-bottom, 0px) + 58px);
+        width: 92vw;
+    }
+
+    #world-1 .cinematic-subtitles p {
+        font-size: clamp(12px, 3.4vw, 15px);
+    }
+}
+
+/* Móvil horizontal */
+@media (orientation: landscape) and (max-height: 560px) {
+    .fullscreen-toggle-btn {
+        left: max(14px, env(safe-area-inset-left, 0px) + 10px);
+        right: auto;
+        top: auto;
+        bottom: max(14px, env(safe-area-inset-bottom, 0px) + 10px);
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+        min-height: 40px;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        font-size: 18px;
+        opacity: 0.54;
+    }
+
+    body.is-fullscreen-mode .fullscreen-toggle-btn {
+        display: none !important;
+    }
+
+    #world-1 .galaxy-progress {
+        top: max(12px, env(safe-area-inset-top, 0px) + 6px);
+        left: max(14px, env(safe-area-inset-left, 0px) + 10px);
+        font-size: 12px;
+        padding: 7px 13px;
+    }
+
+    #world-1 .dirac-constellation.show-dirac {
+        pointer-events: auto;
+        touch-action: pan-y;
+    }
+
+    #world-1 .dirac-constellation {
+        right: max(14px, env(safe-area-inset-right, 0px) + 10px);
+        bottom: max(74px, env(safe-area-inset-bottom, 0px) + 66px);
+        left: auto;
+        width: min(33vw, 342px);
+        max-height: min(50dvh, 238px);
+        padding: 9px 12px 10px;
+        overflow-y: auto;
+        transform: translateY(0);
+    }
+
+    #world-1 .dirac-constellation h3 {
+        font-size: clamp(13px, 3.25vh, 18px);
+        margin-bottom: 6px;
+    }
+
+    #world-1 .dirac-constellation p {
+        font-size: clamp(10px, 2.25vh, 12px);
+        line-height: 1.28;
+        margin-bottom: 6px;
+    }
+
+    .toggle-player-btn {
+        width: 44px;
+        height: 44px;
+        font-size: 18px;
+        right: max(12px, env(safe-area-inset-right, 0px) + 8px);
+        bottom: max(12px, env(safe-area-inset-bottom, 0px) + 8px);
+    }
+
+    .floating-player {
+        width: min(220px, 32vw);
+        right: max(12px, env(safe-area-inset-right, 0px) + 8px);
+        bottom: max(62px, env(safe-area-inset-bottom, 0px) + 56px);
+        padding: 10px 12px;
+    }
+
+    #minecraft-achievement {
+        min-width: 0;
+        width: min(300px, 48vw);
+        padding: 8px 12px;
+        transform: translateX(-50%) scale(0.84);
+        transform-origin: top center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .valeska-asteroid-reveal,
+    .valeska-asteroid-reveal.visible {
+        transition: opacity 0.2s ease !important;
+        transform: none !important;
+    }
+
+    .valeska-asteroid-reveal *,
+    #valeska-asteroid-orbit.orbit-active {
+        animation: none !important;
+        opacity: 1 !important;
+    }
+}
